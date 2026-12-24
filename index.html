@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#18243b">
+  <title>עוזר פרוג</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">פ</div>
+    <div><div class="brand">עוזר פרוג</div><div class="subbrand">חיפוש דיונים · ניסוח בעזרת ChatGPT · אישור שלך</div></div>
+    <span class="local-tag">נשמר במכשיר</span>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">מרכז העבודה שלך</p>
+      <h1>בוא נמצא דיון ששווה להגיב לו</h1>
+      <p>חפש נושאים בפרוג, הוסף דיון לרשימה, היעזר ב-ChatGPT ליצירת טיוטה ובדוק אותה לפני פרסום.</p>
+    </section>
+    <section class="panel search-panel">
+      <div class="section-heading"><span class="step">1</span><div><h2>חיפוש דיונים</h2><p>הקלד נושא או מילות מפתח. החיפוש ייפתח בתוצאות Google של אתר פרוג.</p></div></div>
+      <form id="search-form" class="search-row">
+        <input id="search-query" type="search" placeholder="לדוגמה: המלצה על מחשב נייד" required>
+        <button class="primary" type="submit">חפש בפרוג <span aria-hidden="true">←</span></button>
+      </form>
+      <div class="hint">החיפוש נפתח בלשונית נפרדת. בחר דיון מתאים והעתק את הקישור לכרטיס הבא. יצירת הטיוטה נעשית בענן דרך ChatGPT, בלי להפעיל מודל במחשב.</div>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><span class="step">2</span><div><h2>הוסף דיון לעבודה</h2><p>הדבק קישור ותוכן כדי שהטיוטה תתבסס על ההקשר הנכון.</p></div></div>
+      <form id="discussion-form">
+        <label>כותרת הדיון<input id="discussion-title" required maxlength="180" placeholder="כותרת כפי שמופיעה בפרוג"></label>
+        <label>קישור לדיון<input id="discussion-url" type="url" required placeholder="https://www.prog.co.il/..."></label>
+        <label>תוכן הדיון והתגובות הרלוונטיות<textarea id="discussion-content" required rows="6" placeholder="הדבק כאן את תוכן הדיון והתגובות שחשוב להביא בחשבון"></textarea></label>
+        <button class="primary" type="submit">הוסף לרשימת הדיונים</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><span class="step">3</span><div><h2>הדיונים והטיוטות שלי</h2><p>כל דיון נשמר כאן במכשיר שבו פתחת את העוזר.</p></div></div>
+      <div id="empty-state" class="empty-state">עדיין לא הוספת דיונים. התחל בחיפוש למעלה.</div>
+      <div id="discussion-list" class="discussion-list"></div>
+    </section>
+    <footer>העוזר אינו מפרסם דבר בעצמו. יש לבדוק כל טיוטה, לפתוח את הדיון ולפרסם ידנית רק לאחר החלטתך.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
