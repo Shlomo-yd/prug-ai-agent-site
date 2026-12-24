@@ -12,7 +12,7 @@ $("search-form").addEventListener("submit", (event) => {
 });
 $("discussion-form").addEventListener("submit", (event) => {
   event.preventDefault(); const url = $("discussion-url").value.trim();
-  try { const parsed = new URL(url); if (!/(^|\\.)prog\\.co\\.il$/i.test(parsed.hostname)) { alert("נא להזין קישור מתוך prog.co.il"); return; } }
+  try { const parsed = new URL(url); if (!/(^|\.)prog\.co\.il$/i.test(parsed.hostname)) { alert("נא להזין קישור מתוך prog.co.il"); return; } }
   catch { alert("הקישור אינו תקין"); return; }
   items.unshift({id:makeId(),title:$("discussion-title").value.trim(),url,content:$("discussion-content").value.trim(),reply:"",approved:false,createdAt:new Date().toISOString()});
   $("discussion-form").reset(); saveItems();
