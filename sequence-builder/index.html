@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263c54">
+<title>רצף בקליק — מחולל רצפי פעילות</title>
+<style>
+:root{--ink:#203047;--muted:#68788b;--paper:#f4f7fa;--line:#dce5ed;--blue:#315f83;--mint:#e5f3ee;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Noto Sans Hebrew",sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,#20364e,#3c6987);color:white;padding:28px 20px}
+.wrap{max-width:1000px;margin:auto;padding:0 18px}.brand{font-size:14px;opacity:.8}.hero h1{font-size:clamp(27px,5vw,40px);margin:5px 0}.hero p{margin:0;color:#e4edf4}
+main{padding:24px 0 50px}.toolbar,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 20px #253c5010}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar input{flex:1;min-width:220px}
+input,textarea,select{font:inherit;border:1px solid #cbd7e1;border-radius:9px;padding:10px 12px;width:100%;background:#fff;color:var(--ink)}
+button{font:inherit;border:0;border-radius:9px;padding:10px 15px;cursor:pointer;background:#eaf0f5;color:var(--ink);font-weight:700}
+button.primary{background:var(--blue);color:white}button.danger{color:#9c3e3e;background:#fff0f0}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8cb8d6;outline-offset:2px}
+h2{font-size:19px;margin:0 0 12px}.muted{color:var(--muted);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field{display:grid;gap:5px;font-size:14px;font-weight:700}.field textarea{resize:vertical;min-height:78px;font-weight:400}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.step-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfdff;position:relative}
+.step-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.number{background:var(--mint);color:#24634d;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.emoji{font-size:27px}.step-card h3{margin:4px 0;font-size:17px}.step-card p{margin:0;color:#536477;font-size:14px;white-space:pre-wrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.actions button{padding:6px 9px;font-size:13px}
+.add-form{display:grid;gap:12px}.preview-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.empty{padding:26px;text-align:center;border:1px dashed #bdcbd7;border-radius:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px}
+@media print{header,.toolbar,.editor,.actions,.no-print,footer{display:none!important}body{background:white}.wrap{max-width:none;padding:0}.panel{box-shadow:none;border:0;padding:0}.step-card{break-inside:avoid;background:white}.steps{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero"><div class="brand">כלי עבודה פשוט למדריכים ולמחנכים</div><h1>רצף בקליק</h1><p>בונים רצף פעילות ברור, שלב אחר שלב — ושומרים או מדפיסים.</p></div></header>
+<main class="wrap">
+<section class="toolbar no-print">
+<input id="sequence-name" aria-label="שם הרצף" value="הפעילות שלי" maxlength="80">
+<button class="primary" id="print">הדפסה</button><button id="save">שמור במכשיר</button><button id="reset">רצף חדש</button>
+</section>
+<section class="panel">
+<div class="preview-title"><h2>הרצף שלך</h2><span class="muted" id="count">0 שלבים</span></div>
+<p class="muted">כל כרטיס הוא שלב אחד. אפשר להוסיף שלבים, לערוך אותם ולשנות את הסדר.</p>
+<div id="steps" class="steps"><div class="empty">עדיין אין שלבים. אפשר להתחיל מטופס ההוספה למטה.</div></div>
+</section>
+<section class="panel editor no-print">
+<h2>הוספת שלב</h2>
+<form id="step-form" class="add-form">
+<div class="grid">
+<label class="field">סמל או אימוג׳י<input id="emoji" value="⭐" maxlength="4"></label>
+<label class="field">כותרת השלב<input id="title" required maxlength="70" placeholder="למשל: עולים לאוטובוס"></label>
+</div>
+<label class="field">מה עושים בשלב הזה?<textarea id="description" required maxlength="400" placeholder="תיאור קצר וברור של הפעולה"></textarea></label>
+<button class="primary" type="submit">הוסף שלב לרצף</button>
+</form>
+</section>
+<footer>המידע נשמר בדפדפן במכשיר שלך בלבד. אין צורך בחשבון או בשרת.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let steps=[];
+function render(){
+ const host=$('steps');$('count').textContent=steps.length+' שלבים';
+ if(!steps.length){host.innerHTML='<div class="empty">עדיין אין שלבים. אפשר להתחיל מטופס ההוספה למטה.</div>';return}
+ host.innerHTML='';
+ steps.forEach((s,i)=>{
+  const card=document.createElement('article');card.className='step-card';
+  const top=document.createElement('div');top.className='step-top';
+  const num=document.createElement('span');num.className='number';num.textContent='שלב '+(i+1);
+  const emo=document.createElement('span');emo.className='emoji';emo.textContent=s.emoji;
+  top.append(num,emo);
+  const h=document.createElement('h3');h.textContent=s.title;
+  const p=document.createElement('p');p.textContent=s.description;
+  const actions=document.createElement('div');actions.className='actions no-print';
+  const edit=document.createElement('button');edit.textContent='עריכה';edit.onclick=()=>editStep(i);
+  const up=document.createElement('button');up.textContent='↑';up.title='העבר למעלה';up.disabled=i===0;up.onclick=()=>move(i,-1);
+  const down=document.createElement('button');down.textContent='↓';down.title='העבר למטה';down.disabled=i===steps.length-1;down.onclick=()=>move(i,1);
+  const del=document.createElement('button');del.textContent='מחיקה';del.className='danger';del.onclick=()=>{steps.splice(i,1);render()};
+  actions.append(edit,up,down,del);card.append(top,h,p,actions);host.append(card);
+ });
+}
+function move(i,d){const j=i+d;[steps[i],steps[j]]=[steps[j],steps[i]];render()}
+function editStep(i){
+ const s=steps[i];$('emoji').value=s.emoji;$('title').value=s.title;$('description').value=s.description;
+ steps.splice(i,1);render();$('title').focus();
+}
+$('step-form').addEventListener('submit',e=>{
+ e.preventDefault();steps.push({emoji:$('emoji').value.trim()||'⭐',title:$('title').value.trim(),description:$('description').value.trim()});
+ $('title').value='';$('description').value='';render();$('title').focus();
+});
+$('print').onclick=()=>window.print();
+$('save').onclick=()=>{
+ try{localStorage.setItem('sequence-click-v1',JSON.stringify({name:$('sequence-name').value,steps}));alert('הרצף נשמר במכשיר הזה.')}
+ catch(e){alert('לא הצלחנו לשמור בדפדפן. אפשר להשתמש בהדפסה.')}
+};
+$('reset').onclick=()=>{
+ if(!confirm('לפתוח רצף חדש? כדאי לשמור קודם את הרצף הנוכחי.'))return;
+ steps=[];$('sequence-name').value='הרצף שלי';render();
+};
+try{const saved=JSON.parse(localStorage.getItem('sequence-click-v1')||'null');if(saved){steps=Array.isArray(saved.steps)?saved.steps:[];$('sequence-name').value=saved.name||'הפעילות שלי'}}catch(e){}
+render();
+</script>
+</body></html>
